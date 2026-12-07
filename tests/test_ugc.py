@@ -11,7 +11,7 @@ from music_assistant_models.enums import MediaType
 from music_assistant_models.errors import InvalidDataError
 from yandex_music import Track as YandexTrack
 
-from music_assistant.providers.yandex_music.parsers import (  # type: ignore[attr-defined]
+from music_assistant.providers.yandex_music.parsers import (
     parse_track,
     parse_ugc_artist,
 )
