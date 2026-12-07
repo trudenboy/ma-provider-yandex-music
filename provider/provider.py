@@ -11,6 +11,7 @@ import uuid
 from collections.abc import AsyncGenerator, Sequence
 from io import BytesIO
 from typing import TYPE_CHECKING, Any
+from urllib.parse import unquote
 
 import aiohttp
 from music_assistant_models.config_entries import ConfigEntry, ConfigValueOption
@@ -119,9 +120,7 @@ from .constants import (
     WAVES_LANDING_FOLDER_ID,
 )
 from .parsers import (
-    _get_image_url as get_image_url,
-)
-from .parsers import (
+    UGC_ARTIST_PREFIX,
     classify_album,
     get_canonical_provider_name,
     parse_album,
@@ -131,6 +130,10 @@ from .parsers import (
     parse_podcast,
     parse_podcast_episode,
     parse_track,
+    parse_ugc_artist,
+)
+from .parsers import (
+    _get_image_url as get_image_url,
 )
 from .presets import parse_stored_presets
 from .streaming import YandexMusicStreamingManager
@@ -824,6 +827,10 @@ class YandexMusicProvider(MusicProvider):
         :return: Artist object.
         :raises MediaNotFoundError: If artist not found.
         """
+        if prov_artist_id.startswith(UGC_ARTIST_PREFIX):
+            name = unquote(prov_artist_id[len(UGC_ARTIST_PREFIX) :])
+            return parse_ugc_artist(self, name)
+
         artist, about = await asyncio.gather(
             self.client.get_artist(prov_artist_id),
             self.client.get_artist_about(prov_artist_id),
@@ -1207,6 +1214,8 @@ class YandexMusicProvider(MusicProvider):
         :param prov_artist_id: The provider artist ID.
         :return: List of Album objects.
         """
+        if prov_artist_id.startswith(UGC_ARTIST_PREFIX):
+            return []
         albums = await self.client.get_artist_albums(prov_artist_id)
         result = []
         for album in albums:
@@ -1224,6 +1233,8 @@ class YandexMusicProvider(MusicProvider):
         :param prov_artist_id: The provider artist ID.
         :return: List of Track objects.
         """
+        if prov_artist_id.startswith(UGC_ARTIST_PREFIX):
+            return []
         tracks = await self.client.get_artist_tracks(prov_artist_id)
         result = []
         for track in tracks:
@@ -1370,6 +1381,8 @@ class YandexMusicProvider(MusicProvider):
         if item.media_type in (MediaType.ALBUM, MediaType.PODCAST, MediaType.AUDIOBOOK):
             return await self.client.like_album(prov_item_id)
         if item.media_type == MediaType.ARTIST:
+            if prov_item_id.startswith(UGC_ARTIST_PREFIX):
+                return False
             return await self.client.like_artist(prov_item_id)
         return False
 
@@ -1387,6 +1400,8 @@ class YandexMusicProvider(MusicProvider):
         if media_type in (MediaType.ALBUM, MediaType.PODCAST, MediaType.AUDIOBOOK):
             return await self.client.unlike_album(prov_item_id)
         if media_type == MediaType.ARTIST:
+            if prov_item_id.startswith(UGC_ARTIST_PREFIX):
+                return False
             return await self.client.unlike_artist(prov_item_id)
         return False
 
