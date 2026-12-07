@@ -4,7 +4,7 @@
   "stage": "stable",
   "name": "Yandex Music",
   "description": "Stream music, personalized recommendations, and lossless FLAC from Yandex Music — including My Wave radio and library sync.",
-  "codeowners": ["@TrudenBoy"],
+  "codeowners": ["@trudenboy"],
   "provides": ["artist", "album", "track", "playlist", "audiobook", "podcast"],
   "credits": ["[yandex-music-api](https://github.com/MarshalX/yandex-music-api)"],
   "documentation": "https://music-assistant.io/music-providers/yandex-music/",
