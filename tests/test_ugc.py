@@ -7,10 +7,11 @@ from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock
 
 import pytest
+from music_assistant_models.enums import MediaType
 from music_assistant_models.errors import InvalidDataError
 from yandex_music import Track as YandexTrack
 
-from music_assistant.providers.yandex_music.parsers import (
+from music_assistant.providers.yandex_music.parsers import (  # type: ignore[attr-defined]
     parse_track,
     parse_ugc_artist,
 )
@@ -114,3 +115,44 @@ async def test_get_ugc_artist_does_not_call_yandex_api(
 
     client.get_artist.assert_not_called()
     client.get_artist_about.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_ugc_artist_albums_and_toptracks_skip_yandex_api(
+    provider_stub: ProviderStub,
+) -> None:
+    """Virtual artist album/top-track lookups must return empty without API calls."""
+    provider = cast("YandexMusicProvider", provider_stub)
+    client = MagicMock()
+    provider_stub.client = client
+
+    get_artist_albums = unwrap(YandexMusicProvider.get_artist_albums)
+    get_artist_toptracks = unwrap(YandexMusicProvider.get_artist_toptracks)
+
+    assert await get_artist_albums(provider, "ugc_artist:Nico%20Voss") == []
+    assert await get_artist_toptracks(provider, "ugc_artist:Nico%20Voss") == []
+
+    client.get_artist_albums.assert_not_called()
+    client.get_artist_tracks.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_ugc_artist_library_add_and_remove_skip_yandex_api(
+    provider_stub: ProviderStub,
+) -> None:
+    """Virtual artists cannot be liked or unliked via the Yandex catalog API."""
+    provider = cast("YandexMusicProvider", provider_stub)
+    client = MagicMock()
+    provider_stub.client = client
+    ugc_artist = parse_ugc_artist(provider, "Nico Voss")
+
+    provider_stub._get_provider_item_id = MagicMock(return_value=ugc_artist.item_id)  # type: ignore[attr-defined]
+
+    assert await YandexMusicProvider.library_add(provider, ugc_artist) is False
+    assert (
+        await YandexMusicProvider.library_remove(provider, ugc_artist.item_id, MediaType.ARTIST)
+        is False
+    )
+
+    client.like_artist.assert_not_called()
+    client.unlike_artist.assert_not_called()

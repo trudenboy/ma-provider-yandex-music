@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Collection browse folders for artists, albums, and playlists are no longer marked as directly playable; only the tracks folder remains playable.
+- User-uploaded tracks whose artists have no catalog ID now import with stable virtual artist entries instead of failing.
 
 ## [3.8.28] - 2026-10-14
 
