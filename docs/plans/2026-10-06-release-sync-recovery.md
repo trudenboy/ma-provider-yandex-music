@@ -1,3 +1,8 @@
+> **Status 2026-12-11:** resolved. The provider is at v3.8.30, the
+> integration fork is synced, and the upstream draft PR is
+> music-assistant/server#8897. The guard false positive is fixed in
+> ma-provider-tools#225.
+
 # Yandex Music release synchronization recovery
 
 Status checked on 2026-10-06. Yandex Music v3.8.12 is published, but its
