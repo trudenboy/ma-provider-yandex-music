@@ -15,7 +15,12 @@ import pytest
 from music_assistant_models.errors import LoginFailed, ResourceTemporarilyUnavailable
 from ya_passport_auth import SecretStr
 from yandex_music import ClientAsync
-from yandex_music.exceptions import BadRequestError, NetworkError, UnauthorizedError
+from yandex_music.exceptions import (
+    BadRequestError,
+    NetworkError,
+    NotFoundError,
+    UnauthorizedError,
+)
 from yandex_music.rotor.dashboard import Dashboard
 from yandex_music.rotor.station_result import StationResult
 
@@ -694,6 +699,38 @@ async def test_is_connection_error_excludes_rate_limit() -> None:
     err = NetworkError("Bad Request (429): Too Many Requests")
     # Rate limit errors should NOT trigger reconnect logic
     assert client._is_connection_error(err) is False
+
+
+def test_is_connection_error_excludes_not_found() -> None:
+    """A 404 is terminal: retrying it cannot make the missing item appear."""
+    client, _ = _make_client()
+
+    assert client._is_connection_error(NotFoundError("playlist-not-found")) is False
+
+
+async def test_get_playlist_not_found_returns_none() -> None:
+    """A missing playlist is reported as absent instead of a temporary failure."""
+    client, _ = _make_client()
+    with mock.patch.object(
+        client,
+        "_call_with_retry",
+        mock.AsyncMock(side_effect=NotFoundError("playlist-not-found")),
+    ):
+        assert await client.get_playlist("10646541", "9") is None
+
+
+async def test_get_playlist_network_error_raises_temporary() -> None:
+    """A real connection failure still signals a temporary failure."""
+    client, _ = _make_client()
+    with (
+        mock.patch.object(
+            client,
+            "_call_with_retry",
+            mock.AsyncMock(side_effect=NetworkError("Server disconnected")),
+        ),
+        pytest.raises(ResourceTemporarilyUnavailable),
+    ):
+        await client.get_playlist("10646541", "9")
 
 
 async def test_get_dashboard_stations_returns_personalized_stations() -> None:
