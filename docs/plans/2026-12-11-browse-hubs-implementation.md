@@ -1,8 +1,8 @@
 # Browse hubs implementation plan (2026-12-11)
 
-Spec: [`specs/todo/0005-personal-waves-and-catalog.md`](../specs/todo/0005-personal-waves-and-catalog.md)
+Spec: [`specs/inprogress/0005-personal-waves-and-catalog.md`](../specs/inprogress/0005-personal-waves-and-catalog.md)
 
-Status: design settled in the grilling rounds; implementation not started.
+Status: implementation started on `feat/browse-hubs`.
 This plan and the spec live on the parked branch
 `docs/spec-0005-final`; `dev` stays clean.
 
