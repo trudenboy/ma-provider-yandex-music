@@ -6,7 +6,7 @@
 
 - Python 3.14+
 - [uv](https://docs.astral.sh/uv/) — `curl -LsSf https://astral.sh/uv/install.sh | sh`
-- ffmpeg 6.1+ (for MA integration tests)
+- ffmpeg 8.0+ (for MA integration tests; same requirement as upstream MA)
   - macOS: `brew install ffmpeg`
   - Ubuntu: `sudo apt-get install ffmpeg`
 - Fork of [trudenboy/ma-server](https://github.com/trudenboy/ma-server) (for dev server)
@@ -91,6 +91,23 @@ pre-commit run --all-files
 ```
 
 Runs: ruff (lint + format), mypy (type check), codespell.
+
+### Local type checking
+
+The standalone layout resolves `music_assistant.providers.yandex_music` from
+the Music Assistant package installed in `.venv`. Provider symbols added since
+the last upstream merge are invisible to mypy there, even though CI passes (CI
+copies `provider/` into a server checkout before type checking). For a green
+local gate, use the shared workspace, which symlinks the provider into
+`ma-server`:
+
+```bash
+python3 /path/to/ma-provider-tools/scripts/dev-workspace.py init \
+  --dir ~/ma-workspace --providers yandex_music
+./scripts/setup.sh --workspace ~/ma-workspace
+source ~/ma-workspace/.venv/bin/activate
+pre-commit run --all-files
+```
 
 ## Conventional Commits
 
