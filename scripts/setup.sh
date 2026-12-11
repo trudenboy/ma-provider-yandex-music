@@ -34,7 +34,8 @@ if [ -n "$WORKSPACE" ]; then
   # ── Workspace mode: reuse shared ma-server + .venv ──
   WORKSPACE="$(cd "$WORKSPACE" && pwd)"
   if [ ! -d "$WORKSPACE/ma-server" ] || [ ! -d "$WORKSPACE/.venv" ]; then
-    echo "ERROR: Workspace not initialised. Run: python3 scripts/dev-workspace.py init --dir $WORKSPACE"
+    echo "ERROR: Workspace not initialised. Run from the ma-provider-tools checkout:"
+    echo "       python3 scripts/dev-workspace.py init --dir $WORKSPACE --providers yandex_music"
     exit 1
   fi
 
