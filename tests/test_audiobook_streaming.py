@@ -86,7 +86,7 @@ async def test_stream_audiobook_chapters_populates_missing_chapter_duration() ->
     ch2_details = _make_chapter_details("ch2", duration=None)
     provider.streaming.get_stream_details = AsyncMock(return_value=ch2_details)
 
-    observed_durations: list[int | None] = []
+    observed_durations: list[float | None] = []
 
     async def fake_stream(details: StreamDetails, _offset: int = 0) -> Any:
         observed_durations.append(details.duration)
