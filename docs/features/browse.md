@@ -3,7 +3,13 @@
     # Browse Structure
 
     The provider maps the Yandex Music API into Music Assistant's Browse tree.
-    Below is the full hierarchy with the actual API endpoint each section is backed by.
+    The root has two hubs for the provider's own content and the standard
+    library folders:
+
+    - **My Waves** — the dynamic My Wave, the account's personal wave
+      suggestions, wave modes and saved presets.
+    - **Music Catalog** — Chart, New Releases, Picks, Mixes, Featured Waves,
+      AI Wave Sets and the full rotor station catalog.
 
     ---
 
@@ -11,153 +17,182 @@
 
     ```
     Yandex Music
-    ├── My Wave                          ← rotor/station/user:onyourwave/tracks
-    │   ├── [tracks…]
-    │   └── Load more
-    │
-    ├── For You                          ← (container folder)
-    │   ├── Picks                        ← landing("mixes") + tags(<slug>)
-    │   │   ├── Mood                     (chill, sad, romantic, party, relax…)
-    │   │   │   └── [tag → tags(<slug>).playlists]
-    │   │   ├── Activity                 (workout, focus, morning, driving…)
-    │   │   │   └── [tag → tags(<slug>).playlists]
-    │   │   ├── Era                      (80s, 90s, 2000s, retro…)
-    │   │   │   └── [tag → tags(<slug>).playlists]
-    │   │   └── Genres                   (rock, jazz, classical, hip-hop…)
-    │   │       └── [tag → tags(<slug>).playlists]
-    │   └── Mixes                        ← tags(<season>).playlists
-    │       └── [seasonal tag → playlists]  (winter, summer, autumn…)
-    │
-    ├── Collection                       ← (container folder)
-    │   ├── Tracks                       ← users/[uid]/likes/tracks
-    │   ├── Artists                      ← users/[uid]/likes/artists
-    │   ├── Albums                       ← users/[uid]/likes/albums
-    │   └── Playlists                    ← users/[uid]/playlists
-    │
-    ├── Radio                            ← rotor/stations/list
-    │   ├── My Waves  [if available]     ← rotor/stations/dashboard
+    ├── My Waves
+    │   ├── My Wave                     ← rotor/station/user:onyourwave/tracks
+    │   │   ├── [tracks…]
+    │   │   └── Load more
+    │   ├── Personal Waves              ← rotor/stations/dashboard
     │   │   └── [station → rotor/station/<id>/tracks]
-    │   ├── Featured Waves  [if available]  ← landing-blocks/waves
-    │   │   └── [category → station → rotor/station/<id>/tracks]
-    │   ├── genre                        ← rotor/stations/list (category=genre)
-    │   │   └── [station → rotor/station/genre:<tag>/tracks]
-    │   ├── mood                         ← rotor/stations/list (category=mood)
-    │   │   └── [station → rotor/station/mood:<tag>/tracks]
-    │   ├── activity                     ← rotor/stations/list (category=activity)
-    │   │   └── [station → rotor/station/activity:<tag>/tracks]
-    │   ├── epoch                        ← rotor/stations/list (category=epoch)
-    │   │   └── [station → rotor/station/epoch:<tag>/tracks]
-    │   └── [other API-returned categories]
+    │   ├── Wave Modes                  ← user:onyourwave + mode settings
+    │   │   └── [mode → rotor/station/user:onyourwave#<mode>/tracks]
+    │   └── My Presets [if configured]  ← saved mode settings
+    │       └── [preset → rotor/station/user:onyourwave#preset_<n>/tracks]
     │
-    └── AI Wave Sets                     ← landing-blocks/mixes-waves
-        └── [category]
-            └── [wave station → rotor/station/<id>/tracks]
+    ├── Music Catalog
+    │   ├── Chart                       ← chart
+    │   ├── New Releases                ← new-releases + albums
+    │   ├── Picks                       ← landing("mixes") + tags(<slug>)
+    │   │   ├── Mood                     (chill, sad, romantic, party…)
+    │   │   ├── Activity                 (workout, focus, morning…)
+    │   │   ├── Era                      (80s, 90s, 2000s, retro…)
+    │   │   └── Genres                   (rock, jazz, classical…)
+    │   │       └── [tag → tags(<slug>).playlists]
+    │   ├── Mixes                       ← tags(<season>).playlists
+    │   ├── Featured Waves              ← landing-blocks/waves
+    │   │   └── [category → station → rotor/station/<id>/tracks]
+    │   ├── AI Wave Sets                ← landing-blocks/mixes-waves
+    │   │   └── [category → station → rotor/station/<id>/tracks]
+    │   └── Radio Stations              ← rotor/stations/list
+    │       ├── genre
+    │       ├── mood
+    │       ├── activity
+    │       ├── epoch
+    │       └── [other API-returned categories]
+    │
+    ├── Collection                       ← liked tracks/artists/albums, user playlists
+    ├── Pinned                           ← Yandex pins
+    └── Listening History                ← recently played items
     ```
 
     ---
 
-    ## Section-by-section breakdown
+    ## My Waves
 
     ### My Wave
 
     **API:** `rotor/station/user:onyourwave/tracks`
 
-    - Tracks are fetched from Yandex Rotor API (`user:onyourwave` station).
-    - A **Load more** button at the bottom fetches the next batch without reloading.
-    - Rotor feedback (start / finish / skip) is sent automatically to improve future recommendations.
-    - The folder name switches between "My Wave" and "Моя волна" based on the Music Assistant locale.
+    - Tracks are fetched from the Yandex Rotor API.
+    - A **Load more** button at the bottom fetches the next batch.
+    - Rotor feedback (start / finish / skip) is sent automatically.
+    - This is the dynamic playlist My Wave; it also appears in the library
+      playlists list.
 
     See [My Wave](my-wave.md) for details.
 
+    ### Personal Waves
+
+    **API:** `rotor/stations/dashboard`
+
+    - The account's current personalized wave suggestions.
+    - Each card keeps the title, image and station ID returned by the
+      dashboard; the generic rotor station name is not substituted.
+    - Opening a card starts exactly that station.
+
+    ### Wave Modes and My Presets
+
+    - **Wave Modes** applies built-in diversity/mood/language settings to
+      `user:onyourwave` (Discover, Calm, Active, Russian, Without Words…).
+    - **My Presets** appears only when at least one preset is saved in the
+      provider settings; selecting one applies its stored settings.
+
     ---
 
-    ### For You → Picks
+    ## Music Catalog
+
+    ### Chart
+
+    **API:** `chart`
+
+    - Up to 20 tracks from Yandex's current chart.
+    - Playable as a folder, so the whole chart can be queued.
+
+    ### New Releases
+
+    **API:** `new-releases`, then `albums` for the returned IDs
+
+    - Up to 20 new album releases.
+    - Non-playable as a folder to avoid queueing whole albums accidentally.
+
+    ### Picks
 
     **API:** Tag discovery — `landing("mixes")`; tag validation and playlists — `tags(<slug>)`
 
-    - Tags are **discovered dynamically** from the Yandex Landing API; no hardcoded list is maintained.
-    - Each tag is validated: only tags that actually return playlists are shown.
-    - Tags are grouped into four categories using an internal mapping:
+    - Tags are discovered dynamically; only tags that return playlists are
+      shown.
+    - Grouped into Mood, Activity, Era and Genres.
+    - Empty categories are hidden. Discovery is cached for 1 hour; tag
+      playlist contents for 10 minutes.
 
-    | Category | Yandex web equivalent |
-    |----------|-----------------------|
-    | Mood | Thematic playlists (chill, party, sad…) |
-    | Activity | Situational playlists (workout, focus, morning…) |
-    | Era | Decade playlists (80s, 90s, 2000s…) |
-    | Genres | Genre playlists (rock, jazz, electronic…) |
+    ### Mixes
 
-    - Category folders are hidden when no valid tags exist.
-    - Discovery results are cached for **1 hour**; playlist contents for **10 minutes**.
+    **API:** `tags(<season>)` — seasonal tags (`winter`, `summer`, `autumn`…)
 
-    ---
+    - Only seasons with active playlists are shown.
 
-    ### For You → Mixes
+    ### Featured Waves
 
-    **API:** `tags(<season>)` — playlists for each seasonal tag (`winter`, `summer`, `autumn`…)
+    **API:** `landing-blocks/waves`
 
-    - Uses a fixed list of seasonal tags (`TAG_MIXES`), validated against the API.
-    - Only seasons with active playlists are shown (e.g. "Winter" disappears in summer).
-
-    ---
-
-    ### Collection
-
-    **API:** `users/[uid]/likes/tracks`, `users/[uid]/likes/artists`, `users/[uid]/likes/albums`, `users/[uid]/playlists`
-
-    Mirrors what is already synced into the Music Assistant library, giving a quick browse path to:
-
-    | Folder | Library tab |
-    |--------|-------------|
-    | Tracks | Liked tracks |
-    | Artists | Liked artists |
-    | Albums | Liked albums |
-    | Playlists | User playlists |
-
-    Only folders for features enabled in the provider settings are shown.
-
-    ---
-
-    ### Radio
-
-    **API:** Station list — `rotor/stations/list`; tracks — `rotor/station/<category>:<tag>/tracks`
-
-    Stations are fetched from `rotor/stations/list` and grouped by their `category:tag` identifier.
-
-    | Sub-folder | API | Examples |
-    |------------|-----|----------|
-    | My Waves | `rotor/stations/dashboard` | Personalized station picks |
-    | Featured Waves | `landing-blocks/waves` | Curated wave categories |
-    | genre | `rotor/stations/list` (category=genre) | rock, jazz, pop… |
-    | mood | `rotor/stations/list` (category=mood) | energetic, calm… |
-    | activity | `rotor/stations/list` (category=activity) | workout, study… |
-    | epoch | `rotor/stations/list` (category=epoch) | 80s, 90s… |
-
-    - **My Waves** (personalized) appears only when the Yandex dashboard API returns stations.
-    - Station folders have artwork from Yandex avatars and support playback directly.
-    - Each station streams tracks via the Rotor API, infinite-radio style.
-
-    ---
+    - Yandex-curated wave categories and their stations.
 
     ### AI Wave Sets
 
     **API:** `landing-blocks/mixes-waves`
 
-    - Fetched from `landing-blocks/mixes-waves`.
-    - Organized into category folders, each containing individual wave stations.
-    - Each wave station plays like a radio (tracks stream from Rotor).
+    - Parameterized AI wave sets grouped by category; each station plays as
+      radio through Rotor.
+
+    ### Radio Stations
+
+    **API:** `rotor/stations/list`; tracks — `rotor/station/<category>:<tag>/tracks`
+
+    - The full rotor catalog, grouped by `category:tag` (genre, mood, activity,
+      epoch…).
+    - Station folders have artwork and start a radio stream directly.
+
+    ---
+
+    ## Library folders
+
+    ### Collection
+
+    Mirrors the synced Music Assistant library: Tracks, Artists, Albums,
+    Playlists, Podcasts and Audiobooks, depending on the enabled features.
+
+    ### Pinned
+
+    Your Yandex pins: artists, albums and playlists.
+
+    ### Listening History
+
+    Recently played tracks and albums from Yandex.
+
+    ---
+
+    ## Legacy paths
+
+    The old root folders are no longer listed, but their browse paths keep
+    working indefinitely, so saved bookmarks and queue entries do not break:
+
+    | Legacy path | Content now under |
+    | --- | --- |
+    | `for_you` | Picks/Mixes overview |
+    | `picks`, `mixes` | Music Catalog → Picks/Mixes |
+    | `radio`, `waves` | Music Catalog → Radio Stations |
+    | `radio/my_waves`, `waves/my_waves` | My Waves → Personal Waves |
+    | `waves_landing`, `radio/waves_landing` | Music Catalog → Featured Waves |
+    | `my_wave_modes` | My Waves → Wave Modes |
+    | `my_wave_presets` | My Waves → My Presets |
+    | `my_waves_set` | Music Catalog → AI Wave Sets |
+
+    Legacy paths keep returning legacy child paths; opening a bookmark does
+    not redirect into the new tree.
 
     ---
 
     ## Locale-aware naming
 
-    All top-level folder names adapt to the Music Assistant language setting:
+    Folder names are resolved from the provider's `strings.json` through
+    translation keys, so they follow the Music Assistant language. English is
+    the source and fallback; for example:
 
-    | Locale | Language used |
-    |--------|---------------|
-    | `ru_*` | Russian (Моя волна, Для вас, Коллекция, Радио…) |
-    | anything else | English (My Wave, For You, Collection, Radio…) |
-
-    Folder names are resolved at runtime — no restart is needed after changing the MA locale.
+    | English | Russian |
+    | --- | --- |
+    | My Waves | Мои волны |
+    | Music Catalog | Каталог музыки |
+    | Personal Waves | Персональные волны |
+    | Radio Stations | Радиостанции |
 
     ---
 
@@ -165,11 +200,12 @@
 
     | Data | Cache TTL |
     |------|-----------|
-    | Tag discovery (picks) | 1 hour |
+    | Tag discovery (Picks) | 1 hour |
     | Tag playlist contents | 10 minutes |
-    | Wave station list | 10 minutes |
-    | Dashboard (My Waves) | 10 minutes |
-    | AI Wave Sets | 10 minutes |
+    | Dashboard (Personal Waves) | 10 minutes |
+    | Chart / New Releases | 1 hour |
+    | Featured Waves / AI Wave Sets | 1 hour |
+    | Wave station list | fetched on demand |
     | My Wave tracks batch | not cached (live) |
 
 === "Русский"
@@ -177,7 +213,12 @@
     # Структура Browse
 
     Провайдер отображает данные Yandex Music API в дерево Browse в Music Assistant.
-    Ниже представлена полная иерархия с реальным API-эндпоинтом каждого раздела.
+    В корне — два хаба собственного контента провайдера и стандартные разделы библиотеки:
+
+    - **Мои волны** — динамическая «Моя волна», персональные предложения
+      аккаунта, режимы волны и сохранённые пресеты.
+    - **Каталог музыки** — Chart, New Releases, Подборки, Миксы, Featured Waves,
+      AI Wave Sets и полный каталог радиостанций Rotor.
 
     ---
 
@@ -185,153 +226,179 @@
 
     ```
     Yandex Music
-    ├── My Wave (Моя волна)              ← rotor/station/user:onyourwave/tracks
-    │   ├── [треки…]
-    │   └── Load more
-    │
-    ├── For You (Для вас)                ← (папка-контейнер)
-    │   ├── Picks (Подборки)             ← landing("mixes") + tags(<slug>)
-    │   │   ├── Mood (Настроение)        (chill, sad, romantic, party, relax…)
-    │   │   │   └── [тег → tags(<slug>).playlists]
-    │   │   ├── Activity (Активность)    (workout, focus, morning, driving…)
-    │   │   │   └── [тег → tags(<slug>).playlists]
-    │   │   ├── Era (Эпоха)              (80s, 90s, 2000s, retro…)
-    │   │   │   └── [тег → tags(<slug>).playlists]
-    │   │   └── Genres (Жанры)           (rock, jazz, classical, hip-hop…)
-    │   │       └── [тег → tags(<slug>).playlists]
-    │   └── Mixes (Миксы)               ← tags(<season>).playlists
-    │       └── [сезонный тег → плейлисты]  (winter, summer, autumn…)
-    │
-    ├── Collection (Коллекция)           ← (папка-контейнер)
-    │   ├── Tracks (Треки)               ← users/[uid]/likes/tracks
-    │   ├── Artists (Исполнители)        ← users/[uid]/likes/artists
-    │   ├── Albums (Альбомы)             ← users/[uid]/likes/albums
-    │   └── Playlists (Плейлисты)        ← users/[uid]/playlists
-    │
-    ├── Radio (Радио)                    ← rotor/stations/list
-    │   ├── My Waves  [если доступно]    ← rotor/stations/dashboard
+    ├── Мои волны (My Waves)
+    │   ├── My Wave (Моя волна)        ← rotor/station/user:onyourwave/tracks
+    │   │   ├── [треки…]
+    │   │   └── Load more
+    │   ├── Personal Waves             ← rotor/stations/dashboard
     │   │   └── [станция → rotor/station/<id>/tracks]
-    │   ├── Featured Waves  [если доступно]  ← landing-blocks/waves
-    │   │   └── [категория → станция → rotor/station/<id>/tracks]
-    │   ├── genre (Жанры)               ← rotor/stations/list (category=genre)
-    │   │   └── [станция → rotor/station/genre:<tag>/tracks]
-    │   ├── mood (Настроение)            ← rotor/stations/list (category=mood)
-    │   │   └── [станция → rotor/station/mood:<tag>/tracks]
-    │   ├── activity (Активность)        ← rotor/stations/list (category=activity)
-    │   │   └── [станция → rotor/station/activity:<tag>/tracks]
-    │   ├── epoch (Эпоха)               ← rotor/stations/list (category=epoch)
-    │   │   └── [станция → rotor/station/epoch:<tag>/tracks]
-    │   └── [другие категории API]
+    │   ├── Wave Modes                 ← user:onyourwave + настройки режима
+    │   │   └── [режим → rotor/station/user:onyourwave#<mode>/tracks]
+    │   └── My Presets [если настроены] ← сохранённые настройки
+    │       └── [пресет → rotor/station/user:onyourwave#preset_<n>/tracks]
     │
-    └── AI Wave Sets                     ← landing-blocks/mixes-waves
-        └── [категория]
-            └── [волна-станция → rotor/station/<id>/tracks]
+    ├── Каталог музыки (Music Catalog)
+    │   ├── Chart                      ← chart
+    │   ├── New Releases               ← new-releases + albums
+    │   ├── Picks (Подборки)           ← landing("mixes") + tags(<slug>)
+    │   │   ├── Mood (Настроение)
+    │   │   ├── Activity (Активность)
+    │   │   ├── Era (Эпоха)
+    │   │   └── Genres (Жанры)
+    │   │       └── [тег → tags(<slug>).playlists]
+    │   ├── Mixes (Миксы)              ← tags(<season>).playlists
+    │   ├── Featured Waves             ← landing-blocks/waves
+    │   │   └── [категория → станция → rotor/station/<id>/tracks]
+    │   ├── AI Wave Sets               ← landing-blocks/mixes-waves
+    │   │   └── [категория → станция → rotor/station/<id>/tracks]
+    │   └── Radio Stations             ← rotor/stations/list
+    │       ├── genre (Жанры)
+    │       ├── mood (Настроение)
+    │       ├── activity (Активность)
+    │       ├── epoch (Эпоха)
+    │       └── [другие категории API]
+    │
+    ├── Collection (Коллекция)          ← понравившиеся треки/исполнители/альбомы, плейлисты
+    ├── Pinned (Закреплённое)           ← закреплённые элементы Яндекса
+    └── Listening History (История)     ← недавно прослушанное
     ```
 
     ---
 
-    ## Описание разделов
+    ## Мои волны
 
     ### My Wave (Моя волна)
 
     **API:** `rotor/station/user:onyourwave/tracks`
 
-    - Треки получаются через Rotor API Яндекса (станция `user:onyourwave`).
-    - Кнопка **Load more** внизу загружает следующую пачку треков без перезагрузки.
-    - Обратная связь о воспроизведении (старт / завершение / пропуск) отправляется автоматически.
-    - Название папки переключается между «My Wave» и «Моя волна» в зависимости от локали Music Assistant.
+    - Треки получаются через Rotor API Яндекса.
+    - Кнопка **Load more** загружает следующую пачку.
+    - Обратная связь (старт / завершение / пропуск) отправляется автоматически.
+    - Это динамический плейлист; он также доступен в списке плейлистов библиотеки.
 
     Подробнее — [My Wave](my-wave.md).
 
-    ---
+    ### Personal Waves (Персональные волны)
 
-    ### For You → Picks (Для вас → Подборки)
+    **API:** `rotor/stations/dashboard`
 
-    **API:** Обнаружение тегов — `landing("mixes")`; валидация и плейлисты — `tags(<slug>)`
+    - Актуальные персональные предложения волн аккаунта.
+    - Карточка сохраняет название, обложку и ID станции из dashboard; общее
+      жанровое имя станции не подставляется.
+    - Открытие карточки запускает именно эту станцию.
 
-    - Теги **обнаруживаются динамически** через Landing API Яндекса; фиксированный список не используется.
-    - Каждый тег проверяется: отображаются только теги, для которых реально существуют плейлисты.
-    - Теги распределяются по четырём категориям:
+    ### Wave Modes и My Presets
 
-    | Категория | Аналог в Яндексе |
-    |-----------|------------------|
-    | Mood (Настроение) | Тематические плейлисты (chill, party, sad…) |
-    | Activity (Активность) | Ситуативные плейлисты (workout, focus, morning…) |
-    | Era (Эпоха) | Плейлисты по десятилетиям (80s, 90s, 2000s…) |
-    | Genres (Жанры) | Жанровые плейлисты (rock, jazz, electronic…) |
-
-    - Пустые категории скрываются.
-    - Результаты обнаружения кэшируются на **1 час**; содержимое плейлистов — на **10 минут**.
+    - **Wave Modes** применяет встроенные настройки разнообразия/настроения/языка
+      к `user:onyourwave` (Discover, Calm, Active, Russian, Without Words…).
+    - **My Presets** появляется только при наличии сохранённых пресетов;
+      выбор пресета применяет его настройки.
 
     ---
 
-    ### For You → Mixes (Для вас → Миксы)
+    ## Каталог музыки
 
-    **API:** `tags(<season>)` — плейлисты для каждого сезонного тега (`winter`, `summer`, `autumn`…)
+    ### Chart
 
-    - Используется фиксированный список сезонных тегов (`TAG_MIXES`), проверяемых через API.
-    - Отображаются только сезоны с активными плейлистами (например, «Winter» исчезает летом).
+    **API:** `chart`
 
-    ---
+    - До 20 треков текущего чарта Яндекса.
+    - Папка playable: весь чарт можно поставить в очередь.
 
-    ### Collection (Коллекция)
+    ### New Releases
 
-    **API:** `users/[uid]/likes/tracks`, `users/[uid]/likes/artists`, `users/[uid]/likes/albums`, `users/[uid]/playlists`
+    **API:** `new-releases`, затем `albums` для полученных ID
 
-    Дублирует то, что уже синхронизировано в библиотеку Music Assistant, предоставляя быстрый путь для навигации:
+    - До 20 новых альбомов.
+    - Папка non-playable, чтобы случайно не поставить в очередь все альбомы.
 
-    | Папка | Вкладка библиотеки |
-    |-------|--------------------|
-    | Tracks (Треки) | Понравившиеся треки |
-    | Artists (Исполнители) | Понравившиеся исполнители |
-    | Albums (Альбомы) | Понравившиеся альбомы |
-    | Playlists (Плейлисты) | Плейлисты пользователя |
+    ### Picks (Подборки)
 
-    Отображаются только папки для функций, включённых в настройках провайдера.
+    **API:** обнаружение тегов — `landing("mixes")`; валидация и плейлисты — `tags(<slug>)`
 
-    ---
+    - Теги обнаруживаются динамически; показываются только теги с плейлистами.
+    - Группируются в Настроение, Активность, Эпоху и Жанры.
+    - Пустые категории скрываются. Обнаружение кэшируется на 1 час, содержимое
+      плейлистов — на 10 минут.
 
-    ### Radio (Радио)
+    ### Mixes (Миксы)
 
-    **API:** Список станций — `rotor/stations/list`; треки — `rotor/station/<category>:<tag>/tracks`
+    **API:** `tags(<season>)` — сезонные теги (`winter`, `summer`, `autumn`…)
 
-    Станции получаются из `rotor/stations/list` и группируются по идентификатору `категория:тег`.
+    - Показываются только сезоны с активными плейлистами.
 
-    | Подпапка | API | Примеры |
-    |----------|-----|---------|
-    | My Waves | `rotor/stations/dashboard` | Персональные станции |
-    | Featured Waves | `landing-blocks/waves` | Кураторские категории волн |
-    | genre (Жанры) | `rotor/stations/list` (category=genre) | rock, jazz, pop… |
-    | mood (Настроение) | `rotor/stations/list` (category=mood) | energetic, calm… |
-    | activity (Активность) | `rotor/stations/list` (category=activity) | workout, study… |
-    | epoch (Эпоха) | `rotor/stations/list` (category=epoch) | 80s, 90s… |
+    ### Featured Waves
 
-    - **My Waves** (персональные) отображается только если dashboard API возвращает станции.
-    - Папки станций имеют обложки из аватаров Яндекса и поддерживают прямое воспроизведение.
-    - Каждая станция стримит треки через Rotor API в режиме бесконечного радио.
+    **API:** `landing-blocks/waves`
 
-    ---
+    - Кураторские категории волн Яндекса и их станции.
 
-    ### AI Wave Sets (AI Волны)
+    ### AI Wave Sets
 
     **API:** `landing-blocks/mixes-waves`
 
-    - Получаются из `landing-blocks/mixes-waves`.
-    - Организованы в папки категорий, каждая из которых содержит отдельные волны-станции.
-    - Каждая волна-станция воспроизводится как радио (треки стримятся через Rotor).
+    - Параметрические AI-волны, сгруппированные по категориям; каждая станция
+      играет как радио через Rotor.
+
+    ### Radio Stations (Радиостанции)
+
+    **API:** `rotor/stations/list`; треки — `rotor/station/<category>:<tag>/tracks`
+
+    - Полный каталог Rotor, сгруппированный по `category:tag` (жанр, настроение,
+      активность, эпоха…).
+    - Папки станций имеют обложки и сразу запускают радио.
+
+    ---
+
+    ## Разделы библиотеки
+
+    ### Collection (Коллекция)
+
+    Отражает синхронизированную библиотеку Music Assistant: треки, исполнители,
+    альбомы, плейлисты, подкасты и аудиокниги — в зависимости от включённых функций.
+
+    ### Pinned (Закреплённое)
+
+    Закреплённые в Яндексе исполнители, альбомы и плейлисты.
+
+    ### Listening History (История)
+
+    Недавно прослушанные треки и альбомы Яндекса.
+
+    ---
+
+    ## Legacy-пути
+
+    Старые корневые папки больше не показываются, но их browse-пути продолжают
+    работать, чтобы закладки и элементы очереди не ломались:
+
+    | Старый путь | Где теперь |
+    | --- | --- |
+    | `for_you` | Обзор Picks/Mixes |
+    | `picks`, `mixes` | Каталог → Picks/Mixes |
+    | `radio`, `waves` | Каталог → Radio Stations |
+    | `radio/my_waves`, `waves/my_waves` | Мои волны → Personal Waves |
+    | `waves_landing`, `radio/waves_landing` | Каталог → Featured Waves |
+    | `my_wave_modes` | Мои волны → Wave Modes |
+    | `my_wave_presets` | Мои волны → My Presets |
+    | `my_waves_set` | Каталог → AI Wave Sets |
+
+    Legacy-пути продолжают возвращать старые дочерние пути; закладка не
+    перенаправляется в новое дерево.
 
     ---
 
     ## Локализация названий
 
-    Все названия папок верхнего уровня адаптируются к языку Music Assistant:
+    Названия папок разрешаются из `strings.json` через translation keys и следуют
+    языку Music Assistant. Английский — источник и fallback; например:
 
-    | Локаль | Используемый язык |
-    |--------|-------------------|
-    | `ru_*` | Русский (Моя волна, Для вас, Коллекция, Радио…) |
-    | любая другая | Английский (My Wave, For You, Collection, Radio…) |
-
-    Названия разрешаются в runtime — перезапуск после смены локали MA не требуется.
+    | English | Русский |
+    | --- | --- |
+    | My Waves | Мои волны |
+    | Music Catalog | Каталог музыки |
+    | Personal Waves | Персональные волны |
+    | Radio Stations | Радиостанции |
 
     ---
 
@@ -339,9 +406,10 @@
 
     | Данные | TTL кэша |
     |--------|----------|
-    | Обнаружение тегов (подборки) | 1 час |
+    | Обнаружение тегов (Picks) | 1 час |
     | Содержимое плейлистов тегов | 10 минут |
-    | Список радиостанций | 10 минут |
-    | Dashboard (My Waves) | 10 минут |
-    | AI Wave Sets | 10 минут |
+    | Dashboard (Personal Waves) | 10 минут |
+    | Chart / New Releases | 1 час |
+    | Featured Waves / AI Wave Sets | 1 час |
+    | Список радиостанций | запрашивается по требованию |
     | Пачка треков Моей волны | не кэшируется (живой стрим) |
