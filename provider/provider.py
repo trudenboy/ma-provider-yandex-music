@@ -3860,6 +3860,23 @@ class YandexMusicProvider(MusicProvider):
         self._audiobook_chapter_cache[audiobook_id] = (chapter_ids, chapter_durations_ms)
         return chapter_ids, chapter_durations_ms
 
+    async def _get_audiobook_chapter_details(
+        self, chapter_id: str, idx: int
+    ) -> tuple[StreamDetails | None, Exception | None]:
+        """Fetch stream details for one audiobook chapter, logging non-fatal errors."""
+        try:
+            return await self.streaming.get_stream_details(chapter_id), None
+        except asyncio.CancelledError:
+            raise
+        except Exception as err:  # noqa: BLE001 - a failed chapter is skipped, errors vary
+            self.logger.warning(
+                "Audiobook chapter %d (%s) stream-details failed: %s",
+                idx + 1,
+                chapter_id,
+                err,
+            )
+            return None, err
+
     async def _stream_audiobook_chapters(
         self, data: dict[str, Any], seek_position: int
     ) -> AsyncGenerator[bytes]:
@@ -3890,48 +3907,54 @@ class YandexMusicProvider(MusicProvider):
         for idx in range(start_idx, len(chapter_ids)):
             chapter_id = chapter_ids[idx]
             requested_offset = chapter_seek if idx == start_idx else 0
-            chapter_details: StreamDetails | None = None
-            try:
-                chapter_details = await self.streaming.get_stream_details(chapter_id)
-            except asyncio.CancelledError:
-                raise
-            except Exception as err:  # noqa: BLE001 - a failed chapter is skipped, errors vary
-                last_error = err
-                self.logger.warning(
-                    "Audiobook chapter %d (%s) stream-details failed: %s",
-                    idx + 1,
-                    chapter_id,
-                    err,
-                )
+            chapter_details, fetch_err = await self._get_audiobook_chapter_details(chapter_id, idx)
+            if fetch_err is not None:
+                last_error = fetch_err
 
-            if chapter_details is None:
-                consecutive_failures += 1
-                if consecutive_failures >= max_consecutive_failures:
-                    raise MediaNotFoundError(
-                        "Unable to stream audiobook: too many consecutive chapter failures"
-                    ) from last_error
-                continue
-
-            # Apply the in-chapter offset only when the chapter codec supports
-            # byte-offset seeking; otherwise restart the chapter from 0 to avoid
-            # decoding garbled bytes from mid-file of a container format.
-            offset = requested_offset if chapter_details.can_seek else 0
             chapter_had_audio = False
-            try:
-                async for chunk in self.streaming.get_audio_stream(chapter_details, offset):
-                    chapter_had_audio = True
-                    has_yielded_audio = True
-                    yield chunk
-            except asyncio.CancelledError:
-                raise
-            except Exception as err:  # noqa: BLE001 - a failed chapter is skipped, errors vary
-                last_error = err
-                self.logger.warning(
-                    "Audiobook chapter %d (%s) stream failed mid-play: %s",
-                    idx + 1,
-                    chapter_id,
-                    err,
-                )
+            if chapter_details is not None:
+                # Ensure proportional seek has chapter duration even when get_track omitted it
+                if (
+                    not chapter_details.duration
+                    and idx < len(chapter_durations_ms)
+                    and chapter_durations_ms[idx] > 0
+                ):
+                    chapter_details.duration = chapter_durations_ms[idx] // 1000
+
+                # Apply the in-chapter offset only when the chapter codec supports
+                # byte-offset seeking; otherwise restart the chapter from 0 to avoid
+                # decoding garbled bytes from mid-file of a container format.
+                offset = requested_offset if chapter_details.can_seek else 0
+                for attempt_idx, try_offset in enumerate((offset, 0) if offset > 0 else (0,)):
+                    try:
+                        async for chunk in self.streaming.get_audio_stream(
+                            chapter_details, try_offset
+                        ):
+                            chapter_had_audio = True
+                            has_yielded_audio = True
+                            yield chunk
+                        break
+                    except asyncio.CancelledError:
+                        raise
+                    except Exception as err:  # noqa: BLE001 - a failed chapter is skipped, errors vary
+                        last_error = err
+                        if not chapter_had_audio and attempt_idx == 0 and offset > 0:
+                            self.logger.warning(
+                                "Audiobook chapter %d (%s) seek to %ds failed (%s)"
+                                " — retrying chapter from start",
+                                idx + 1,
+                                chapter_id,
+                                try_offset,
+                                err,
+                            )
+                            continue
+                        self.logger.warning(
+                            "Audiobook chapter %d (%s) stream failed mid-play: %s",
+                            idx + 1,
+                            chapter_id,
+                            err,
+                        )
+                        break
 
             if chapter_had_audio:
                 consecutive_failures = 0
