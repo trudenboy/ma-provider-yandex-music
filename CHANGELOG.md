@@ -9,6 +9,10 @@
 - Personal wave cards keep the name they have in Yandex Music instead of a generic station name.
 - Old browse paths remain available as aliases and keep returning their existing content.
 
+### Fixed
+
+- A playlist that no longer exists on Yandex Music is treated as not found instead of forcing a reconnect and a temporary fetch error.
+
 # Changelog
 
 All notable changes to this project will be documented in this file.
