@@ -2,7 +2,7 @@
 id: "0005"
 title: "Add My Waves and Music Catalog browse hubs"
 size: L
-status: inprogress
+status: done
 priority: P2
 effort_minutes: 180
 feature_id: BROWSE

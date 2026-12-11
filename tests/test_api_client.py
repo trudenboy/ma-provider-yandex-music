@@ -735,6 +735,43 @@ async def test_get_dashboard_stations_returns_personalized_stations() -> None:
     underlying.rotor_stations_dashboard.assert_called_once()
 
 
+@pytest.mark.parametrize(
+    ("station_name", "rup_title", "expected"),
+    [(None, "Sad Songs", "Sad Songs"), (None, None, "sad")],
+)
+async def test_get_dashboard_stations_name_fallbacks(
+    station_name: str | None, rup_title: str | None, expected: str
+) -> None:
+    """A dashboard station falls back to rup_title, then its rotor tag."""
+    client, underlying = _make_client()
+    station_result = StationResult.de_json(
+        {
+            "station": {
+                "id": {"type": "mood", "tag": "sad"},
+                "name": station_name,
+                "restrictions": {},
+                "restrictions2": {},
+                "full_image_url": None,
+                "id_for_from": "mood-sad",
+                "icon": None,
+            },
+            "settings": None,
+            "settings2": None,
+            "ad_params": None,
+            "rup_title": rup_title,
+            "rup_description": "",
+        },
+        ClientAsync(),
+    )
+    dashboard = mock.MagicMock(spec=Dashboard)
+    dashboard.stations = [station_result]
+    underlying.rotor_stations_dashboard.return_value = dashboard
+
+    stations = await client.get_dashboard_stations()
+
+    assert stations[0][1] == expected
+
+
 # -- get_track_file_info: response key normalization -------------------------
 
 

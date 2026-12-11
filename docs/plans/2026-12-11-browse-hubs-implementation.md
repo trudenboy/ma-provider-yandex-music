@@ -1,8 +1,8 @@
 # Browse hubs implementation plan (2026-12-11)
 
-Spec: [`specs/inprogress/0005-personal-waves-and-catalog.md`](../specs/inprogress/0005-personal-waves-and-catalog.md)
+Spec: [`specs/done/0005-personal-waves-and-catalog.md`](../specs/done/0005-personal-waves-and-catalog.md)
 
-Status: implementation started on `feat/browse-hubs`.
+Status: implemented on `feat/browse-hubs`; all acceptance criteria and tests are in place.
 This plan and the spec live on the parked branch
 `docs/spec-0005-final`; `dev` stays clean.
 

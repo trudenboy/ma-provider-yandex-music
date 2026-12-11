@@ -1,3 +1,14 @@
+## [3.9.0] - 2026-12-11
+
+### Added
+
+- Browse now separates personal content into **My Waves** and the shared catalog into **Music Catalog**, with Chart and New Releases available from the catalog.
+
+### Changed
+
+- Personal wave cards keep the name they have in Yandex Music instead of a generic station name.
+- Old browse paths remain available as aliases and keep returning their existing content.
+
 # Changelog
 
 All notable changes to this project will be documented in this file.
