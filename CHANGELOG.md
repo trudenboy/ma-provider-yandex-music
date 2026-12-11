@@ -1,3 +1,9 @@
+## [3.9.1] - 2026-12-11
+
+### Fixed
+
+- Playing the Chart folder from Browse now loads the chart tracks instead of failing with an invalid subpath.
+
 ## [3.9.0] - 2026-12-11
 
 ### Added
