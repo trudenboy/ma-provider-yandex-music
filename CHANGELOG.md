@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- The My Waves and Music Catalog hubs and the Personal Waves folder now have Russian labels, and Chart, New Releases and Radio Stations reuse the existing Russian translations.
 - A playlist that no longer exists on Yandex Music is treated as not found instead of forcing a reconnect and a temporary fetch error.
 
 # Changelog

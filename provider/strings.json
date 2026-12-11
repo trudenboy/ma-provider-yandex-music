@@ -133,10 +133,10 @@
         "name": "Music Catalog"
       },
       "chart": {
-        "name": "Chart"
+        "name": "[%key:provider.yandex_music::media::recommendations::chart::name%]"
       },
       "new_releases": {
-        "name": "New Releases"
+        "name": "[%key:provider.yandex_music::media::recommendations::new_releases::name%]"
       },
       "for_you": {
         "name": "For You"
@@ -145,7 +145,7 @@
         "name": "Collection"
       },
       "radio": {
-        "name": "Radio Stations"
+        "name": "[%key:common::media::folder::radio_stations::name%]"
       },
       "my_waves_set": {
         "name": "AI Wave Sets"
