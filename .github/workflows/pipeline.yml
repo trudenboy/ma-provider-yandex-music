@@ -104,6 +104,7 @@ jobs:
       prerelease: ${{ needs.prepare.outputs.is_beta == 'true' }}
     secrets: inherit
 
+
   # ── 4a. Sync to integration/dev (always after gate passes) ──────────────
   sync-integration:
     needs: [prepare, gate, release]
@@ -137,6 +138,7 @@ jobs:
     secrets: inherit
 
   # ── 5. Report pipeline failure ──────────────────────────────────────────
+
   report-failure:
     needs: [prepare, gate]
     if: ${{ always() && needs.gate.result == 'failure' }}
