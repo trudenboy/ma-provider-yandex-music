@@ -78,7 +78,8 @@ Operational rules for AI assistants working in this repo:
 
 Upstream text below (and in the mirrored files) is written for the
 `music-assistant/server` repo. Inside this provider repo, read it through
-this mapping. Where the two conflict, this section wins **here**. Upstream's
+this mapping. Where the two conflict, this section wins **here**.
+Upstream's
 rules still govern anything that lands upstream.
 
 | Upstream says | In this repo |
@@ -89,7 +90,7 @@ rules still govern anything that lands upstream.
 | PR titles carry no Conventional Commit prefix | **commits and provider-repo PR titles use Conventional Commits** (`feat:` drives *Feature Specification Discipline*). Upstream PR titles have no prefix, and `upstream-pr.yml` generates them that way |
 | PR bodies follow the upstream template only | provider-repo PRs follow `.github/PULL_REQUEST_TEMPLATE.md`. Only upstream PR bodies follow *Upstream PR Body Format* and `music-assistant-pr-description.instructions.md` |
 | never reply on GitHub without consent | same in `music-assistant/*` (AI Policy rule 2). In this repo, Copilot threads may get AI-drafted replies (rule 4) |
-| PRs target `dev`; backport labels | PRs target `dev`. Releases and the upstream sync are automated (see *Pull Request Workflow*) |
+| PRs target `dev`; backport labels | PRs target `dev`. Releases and the upstream sync are automated (see *Pull Request Workflow*). |
 | check `music_assistant/helpers/` first | same: the helpers come from the installed `music-assistant` package, so import them rather than vendoring copies |
 
 ## Upstream Engineering Rules (MUST)
@@ -184,8 +185,8 @@ Private methods (single/double underscore, non-dunder) must live at the
 the class body must also be private. This is upstream music-assistant/server's
 AGENTS.md rule, enforced locally by the `check-method-order` pre-commit hook
 (`scripts/check_method_order.py`, distributed from ma-provider-tools — do not
-edit). Violations that only surface at the upstream PR are exactly what this
-hook exists to prevent.
+edit). Violations that only surface in review are exactly what this hook exists
+to prevent.
 
 ### Comments and Docstrings
 
@@ -247,8 +248,9 @@ on the PR branch — no separate PR needed.
 
 Never push to or open PRs against the upstream Music Assistant repo
 (`music-assistant/server` — the true upstream) or the integration fork
-(`trudenboy/ma-server`) without an explicit maintainer instruction. The
-provider repo is the source of truth; sync to the integration fork and
+(`trudenboy/ma-server`) without an explicit maintainer instruction.
+
+The provider repo is the source of truth; sync to the integration fork and
 upstream PR submission run automatically through `ma-provider-tools`
 workflows (`sync-to-fork.yml`, `upstream-pr.yml`).
 
@@ -298,7 +300,6 @@ by label. A body without these sections silently breaks both.
 Per *AI Policy Alignment* rule 2, do not edit the upstream PR
 directly — produce the corrected body and the human applies it
 (via `gh api repos/music-assistant/server/pulls/<N> -X PATCH -F body=@file.md`).
-
 ## Auto-Synced Lint & Typing Config
 
 `ruff.toml`, `[tool.mypy]`, and `[tool.codespell].skip` mirror upstream

@@ -24,8 +24,7 @@ uv run pytest tests/ -v --cov=provider/ --cov-report=term-missing
 | `test-*` | Запускает pytest с проверкой покрытия, загружает отчёт в Codecov |
 | `lint-*` | Запускает ruff, mypy, codespell, pre-commit |
 
-
-Тесты запускаются на основе `music-assistant/server@dev` (без форка — лёгкий CI).
+Тесты запускаются на основе официального `music-assistant/server@dev` (полный CI с ruff + mypy).
 
 ## Инструменты
 

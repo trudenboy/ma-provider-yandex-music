@@ -11,7 +11,7 @@ description: Настройка окружения разработки для �
 - ffmpeg 6.1+ (для интеграционных тестов MA)
   - macOS: `brew install ffmpeg`
   - Ubuntu: `sudo apt-get install ffmpeg`
-- Форк [trudenboy/ma-server](https://github.com/trudenboy/ma-server) (для dev-сервера)
+- Docker — опционально, для локального запуска MA (см. [Docker](dev-docker.md))
 
 ## Установка
 
@@ -62,9 +62,11 @@ gh pr create --base dev
 ## Запуск dev-сервера
 
 ```bash
-./scripts/dev-server.sh
+docker compose -f docker-compose.dev.yml up
 # UI: http://localhost:8095
 ```
+
+Подробнее о локальном окружении — на странице [Docker](dev-docker.md).
 
 ## Conventional Commits
 
@@ -77,8 +79,9 @@ test: add test for Z
 
 ## Процесс релиза
 
-1. PR: `dev` → `main`
-2. Actions → Release → Run workflow → ввести версию
+1. Изменения попадают в `dev` через PR; `VERSION` и запись в `CHANGELOG.md` обновляет мейнтейнер.
+2. Пайплайн релиза создаёт тег и публикует GitHub Release.
+3. Общие workflow синхронизируют релиз в сервер и форк и готовят отправку upstream.
 
 ## Shared Workspace (мульти-провайдер)
 
