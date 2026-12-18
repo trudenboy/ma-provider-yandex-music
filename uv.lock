@@ -882,7 +882,7 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'test'", specifier = ">=0.15,<0.16" },
     { name = "segno", specifier = "==1.6.6" },
     { name = "syrupy", marker = "extra == 'test'", specifier = ">=5.0" },
-    { name = "ya-passport-auth", specifier = "==2.2.1" },
+    { name = "ya-passport-auth", specifier = "==2.3.0" },
     { name = "yandex-music", extras = ["async"], specifier = "==3.2.3" },
 ]
 provides-extras = ["test"]
@@ -2091,15 +2091,15 @@ wheels = [
 
 [[package]]
 name = "ya-passport-auth"
-version = "2.2.1"
+version = "2.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "yarl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ef/96/ad983824d1da56830c24b691c03845e538d959ba20a45701fb74fac9f33d/ya_passport_auth-2.2.1.tar.gz", hash = "sha256:5345bef098629369160a26e4de51884cf3676367852d375422dc98ec8f35541f", size = 93426, upload-time = "2026-12-15T05:32:47.911Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fd/83/a20ee4c6a7f7476699ef4e9a2ba52e60e47d0087c3417bcab8bbbc3f69ee/ya_passport_auth-2.3.0.tar.gz", hash = "sha256:af72b45ce65b223e085c44487e60458a59a3f7125e909a0b9c140b5c3bd40d11", size = 96702, upload-time = "2026-12-15T07:01:59.161Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9c/b2/a6f990d4c50574d361287257dafb6665c8f6010c77a6e0e1354f4b3a0e89/ya_passport_auth-2.2.1-py3-none-any.whl", hash = "sha256:7a204bf2c982a9d0962752b79fb521baa4241e5b7f8024abb7d52dbbcfb37da3", size = 61444, upload-time = "2026-12-15T05:32:46.71Z" },
+    { url = "https://files.pythonhosted.org/packages/55/6a/2407f4f0edb951770c56fcb2eb0c934eaed3a1c28294c9b33dfd14b56a8b/ya_passport_auth-2.3.0-py3-none-any.whl", hash = "sha256:fda54d2aea41e3f33782d85b8f0879ca8e09002c02785061432124501a4ba0ba", size = 62927, upload-time = "2026-12-15T07:01:57.893Z" },
 ]
 
 [[package]]
